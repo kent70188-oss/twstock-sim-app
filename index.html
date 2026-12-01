@@ -53,6 +53,10 @@ input{-webkit-user-select:text;user-select:text;font:inherit;background:var(--ca
 .sugg{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden;display:none;box-shadow:0 8px 24px #0008}
 .sugg div{padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px;-webkit-user-select:none;user-select:none}.sugg div:last-child{border-bottom:0}
 .sugg div b{display:inline-block;min-width:64px;color:var(--blue)}.sugg div:active{background:var(--line)}
+.sp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp .bx{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sp .bx.all{grid-column:1/3}.sp .t{font-weight:700;font-size:14px}.sp .m{color:var(--muted);font-size:12px;margin-top:2px}
+.sp .v{font-size:24px;font-weight:800;margin:6px 0 2px}.sp .s{font-size:12px;color:var(--muted);line-height:1.6}
+.gh{font-weight:700;font-size:13px;color:var(--muted);padding:10px 0 4px;border-bottom:1px solid var(--line)}
 .search{display:flex;gap:8px;margin-top:10px}.search input{flex:1}.search button{flex:0 0 auto;padding:10px 16px}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:8px}
 .chk input{width:auto}
@@ -128,6 +132,7 @@ table.t td:first-child,table.t th:first-child{text-align:left}table.t th{color:v
 
 <!-- 持倉 -->
 <section class="page" id="p-pos">
+  <div class="card" id="splitcard"><h3>損益拆分<span class="r" id="splitsince"></span></h3><div id="split"></div></div>
   <div class="card"><h3>持倉<span class="r" id="posinfo"></span></h3><div id="pos"></div></div>
   <div class="card"><h3>委託中</h3><div id="orders"></div></div>
 </section>
@@ -280,10 +285,23 @@ function renderState(){if(!ST)return;const s=ST,k=s.kpi;
   $('fwd').textContent=s.fwd_line||'尚無紀錄';
   // 持倉
   const pv=s.positions;$('posinfo').textContent=pv.length?`${pv.length} 檔・市值 ${fmt(k.mv)}`:'';
-  $('pos').innerHTML=pv.length?pv.map(x=>`<div class="row" onclick="openStock('${x.code}','sell',${x.shares})">
-     <div class="l"><div class="nm">${x.code} ${esc(x.name)}<span class="badge ${x.bucket==='core'?'core':''}">${x.bucket==='core'?'核心':'衛星'}</span></div>
+  const sg2=v=>(v>=0?'+':'')+fmt(v);
+  const sp=s.split;
+  if(sp){$('splitsince').textContent=`已賣出損益自 ${sp.since.slice(5).replace('-','/')} 起累積`;
+    const box=(icon,t,g,all)=>`<div class="bx${all?' all':''}"><div class="t">${icon} ${t}</div>${all?'':`<div class="m">${g.n} 檔・市值 ${fmt(g.mv)}</div>`}
+      <div class="v ${cls(g.total)}">${sg2(g.total)}</div>
+      <div class="s">${all?'':`總損益・未實現 <span class="${cls(g.unrealized_pct)}">${pct(g.unrealized_pct,1)}</span><br>`}未實現 <span class="${cls(g.unrealized)}">${sg2(g.unrealized)}</span>${all?'　':'<br>'}已賣出 <span class="${cls(g.realized)}">${sg2(g.realized)}</span></div></div>`;
+    $('split').innerHTML=`<div class="sp">${box('🤖','自動下單',sp.auto)}${box('✋','手動下單',sp.manual)}${box('','合計總損益（自動＋手動）',sp.sum,true)}</div>
+      <div class="small" style="margin-top:10px">🏛 核心持股（另計，不含在合計）：${sp.core.n} 檔・未實現 <span class="${cls(sp.core.unrealized)}">${sg2(sp.core.unrealized)}</span>・已賣出 <span class="${cls(sp.core.realized)}">${sg2(sp.core.realized)}</span></div>`}
+  else $('splitcard').style.display='none';
+  const prow=x=>`<div class="row" onclick="openStock('${x.code}','sell',${x.shares})">
+     <div class="l"><div class="nm">${x.code} ${esc(x.name)}<span class="badge ${x.bucket==='core'&&x.origin!=='manual'?'core':''}">${x.origin==='manual'?'手動':(x.bucket==='core'?'核心':'自動')}</span></div>
      <div class="sub">${qty(x.shares)}・均價 ${fmt(x.avg,2)}・現價 ${fmt(x.price,2)} <span class="${cls(x.chg_pct)}">${x.chg_pct==null?'':pct(x.chg_pct)}</span></div></div>
-     <div class="rt"><div class="${cls(x.pnl)}" style="font-weight:700">${(x.pnl>=0?'+':'')+fmt(x.pnl)}</div><div class="sub ${cls(x.pnl_pct)}">${pct(x.pnl_pct)}</div></div></div>`).join(''):'<div class="empty">目前沒有持倉</div>';
+     <div class="rt"><div class="${cls(x.pnl)}" style="font-weight:700">${(x.pnl>=0?'+':'')+fmt(x.pnl)}</div><div class="sub ${cls(x.pnl_pct)}">${pct(x.pnl_pct)}</div></div></div>`;
+  const groups=[['🏛 核心持股（依比例配置）',x=>x.origin!=='manual'&&x.bucket==='core'],['🤖 自動下單（依建議，每日掃描管理停損與賣出）',x=>x.origin!=='manual'&&x.bucket!=='core'],['✋ 手動下單（自己管理）',x=>x.origin==='manual']];
+  $('pos').innerHTML=pv.length?groups.map(([t,f])=>{const r=pv.filter(f);if(!r.length)return '';
+     const mv=r.reduce((a,x)=>a+x.mv,0),pl=r.reduce((a,x)=>a+x.pnl,0);
+     return `<div class="gh">${t}・${r.length} 檔・市值 ${fmt(mv)}・未實現 <span class="${cls(pl)}">${sg2(pl)}</span></div>`+r.map(prow).join('')}).join(''):'<div class="empty">目前沒有持倉</div>';
   const od=s.orders||[];
   $('orders').innerHTML=od.length?od.map(o=>`<div class="row"><div class="l"><div class="nm"><span class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買':'賣'}</span> ${o.code} ${esc(o.name||'')}　${qty(o.shares)}</div>
      <div class="sub">${({market:'市價',limit:'限價 '+fmt(o.limit,2),moo:'待開盤'})[o.type]||o.type}・${esc(o.time||o.created||'')}</div></div>

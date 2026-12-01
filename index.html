@@ -97,8 +97,8 @@ table.t td:first-child,table.t th:first-child{text-align:left}table.t th{color:v
   <div class="card"><h3>動作<span class="r" id="scaninfo"></span></h3>
     <div class="btns">
       <button class="b-blue" onclick="scan(false)">🔍 立即掃描</button>
-      <button class="b-green" onclick="scan(true)">🤖 掃描並下單</button>
-      <button onclick="execSug()">✔ 依建議送出</button>
+      <button disabled style="opacity:.45" onclick="toast('已鎖定：只由雲端每日 16:40 自動下單')">🔒 掃描並下單</button>
+      <button disabled style="opacity:.45">🔒 依建議送出</button>
       <button onclick="post('/api/refresh',{}).then(()=>loadState())">🗂 更新帳戶</button>
     </div>
     <div class="lab small" style="margin-top:12px">投資方向（下次掃描生效）</div>

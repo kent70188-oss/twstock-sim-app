@@ -182,7 +182,7 @@ async function apiLocal(path,opt={}){
 const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 
 // ================= 雲端版：資料來自 GitHub（私人 repository 的 data 分支） =================
-const GH_OWNER='kent70188-oss', SHOW_TIME=false, GH_REPO='alpaca-trader', GH_BRANCH='cloud-data', GH_DIR='web', GH_WF='phone.yml';
+const GH_OWNER='kent70188-oss', SHOW_TIME=true, GH_REPO='alpaca-trader', GH_BRANCH='cloud-data', GH_DIR='web', GH_WF='phone.yml';
 async function ghFetch(path,opt={}){
   if(!PIN){showPin();throw new Error('pin')}
   const h={'Authorization':'Bearer '+PIN,'X-GitHub-Api-Version':'2022-11-28',

@@ -307,7 +307,7 @@ function renderState(){if(!ST)return;const s=ST,k=s.kpi;
      const mv=L.reduce((a,b)=>a+b.mv,0),pl=L.reduce((a,b)=>a+b.pnl,0);
      return `<div class="small" style="margin:10px 0 4px;font-weight:700">${GN[g][0]}・${L.length} 檔・市值 ${usd(mv,0)}${twd(mv)?'（'+twd(mv)+'）':''}・未實現 <span class="${cls(pl)}">${(pl>=0?'+':'')+usd(pl,0)}</span></div>`+L.map(prow).join('')}).join(''):'<div class="empty">目前沒有持倉</div>';
   const od=s.orders||[];
-  $('orders').innerHTML=od.length?od.map(o=>`<div class="row"><div class="l"><div class="nm"><span class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買':'賣'}</span> ${o.code} ${esc(o.name||'')}　${esc(o.amt)}</div>
+  $('orders').innerHTML=od.length?od.map(o=>`<div class="row"><div class="l"><div class="nm"><span class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買':'賣'}</span> ${o.code} ${esc(o.name||'')}　${esc(o.amt)}<span class="badge ${o.grp==='core'?'core':''}">${({core:'核心',auto:'🤖 自動',manual:'✋ 手動'})[o.grp]||'衛星'}</span></div>
      <div class="sub">${({market:'市價',limit:'限價 '+usd(o.limit)})[o.type]||o.type}・${esc(o.status||'')}・${esc(o.time||o.created||'')}</div></div>
      <button class="b-red" style="padding:7px 12px" onclick="cancelOrder('${o.id}')">取消</button></div>`).join(''):'<div class="empty">沒有委託中的單</div>';
   statusLine();

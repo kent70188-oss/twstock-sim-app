@@ -303,7 +303,7 @@ function renderState(){if(!ST)return;const s=ST,k=s.kpi;
      const mv=r.reduce((a,x)=>a+x.mv,0),pl=r.reduce((a,x)=>a+x.pnl,0);
      return `<div class="gh">${t}・${r.length} 檔・市值 ${fmt(mv)}・未實現 <span class="${cls(pl)}">${sg2(pl)}</span></div>`+r.map(prow).join('')}).join(''):'<div class="empty">目前沒有持倉</div>';
   const od=s.orders||[];
-  $('orders').innerHTML=od.length?od.map(o=>`<div class="row"><div class="l"><div class="nm"><span class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買':'賣'}</span> ${o.code} ${esc(o.name||'')}　${qty(o.shares)}</div>
+  $('orders').innerHTML=od.length?od.map(o=>`<div class="row"><div class="l"><div class="nm"><span class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買':'賣'}</span> ${o.code} ${esc(o.name||'')}　${qty(o.shares)}<span class="badge ${o.grp==='core'?'core':''}">${({manual:'✋ 手動',core:'核心',auto:'🤖 自動'})[o.grp]||''}</span></div>
      <div class="sub">${({market:'市價',limit:'限價 '+fmt(o.limit,2),moo:'待開盤'})[o.type]||o.type}・${esc(o.time||o.created||'')}</div></div>
      <button class="b-red" style="padding:7px 12px" onclick="cancelOrder('${o.id}')">取消</button></div>`).join(''):'<div class="empty">沒有委託中的單</div>';
   if(page==='market')renderNight();
